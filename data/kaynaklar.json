@@ -6,6 +6,33 @@
     "url": "https://www.wava-amav.org/wava-documents.html",
     "lisans": "",
     "erisim": "2026-12-03",
-    "not": "Resmî Latince referans. Baskı ve yıl WAVA sitesindeki belge listesinden okundu; WAVA ana sayfasında bu baskıya terminoloji uyumlaştırma revizyonu yapıldığı belirtiliyor, revizyon tarihi doğrulanmadı."
+    "not": "Resmî Latince referans. Baskı ve yıl WAVA sitesindeki belge listesinden okundu; WAVA ana sayfasında bu baskıya terminoloji uyumlaştırma revizyonu yapıldığı belirtiliyor, revizyon tarihi doğrulanmadı. Terimlerin Latince yazımı henüz tek tek NAV ile karşılaştırılmadı."
+  },
+  {
+    "id": "cakir-2024",
+    "tur": "terim",
+    "kunye": "Çakır, A. (2024). Veteriner Topografik Anatomi (Anatomia topographia veterinaria). 1. baskı. Ankara Nobel Tıp Kitabevleri, Ankara. ISBN 978-625-6340-51-0.",
+    "url": "",
+    "lisans": "",
+    "erisim": "2026-12-03",
+    "not": "Kitabın yalnızca ilk sayfaları ve seçilmiş birkaç sayfası incelendi. Kitaptan yalnızca terim adları alındı; metin ve şekil kopyalanmadı."
+  },
+  {
+    "id": "sican-rat-sunum",
+    "tur": "terim",
+    "kunye": "Sıçan-Rat Anatomisi (ders sunumu). Hazırlayan ve yıl sunumda belirtilmemiş; şekiller İ.Ö. Orhan'ın 1991–2018 çalışmalarından alınmıştır.",
+    "url": "",
+    "lisans": "",
+    "erisim": "2026-12-03",
+    "not": "Künye doğrulanmadı: hazırlayan ve yıl proje danışmanından teyit edilecek."
+  },
+  {
+    "id": "yilmaz-ders-notlari",
+    "tur": "terim",
+    "kunye": "Yılmaz, O. Laboratuvar Hayvanları Anatomi ve Fizyoloji ders notları. Dokuz Eylül Üniversitesi Sağlık Hizmetleri Meslek Yüksekokulu.",
+    "url": "",
+    "lisans": "",
+    "erisim": "2026-12-03",
+    "not": "Yayımlanmamış ders notu. Yıl ve kaynak olarak gösterme izni bekleniyor."
   }
 ]
