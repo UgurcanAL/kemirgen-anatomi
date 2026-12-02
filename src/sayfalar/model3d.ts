@@ -137,9 +137,15 @@ export function model3d(): HTMLElement {
     try {
       if (!etkin) {
         const { goruntuleyiciKur } = await import('../uc-boyut/goruntuleyici');
-        etkin = goruntuleyiciKur(sahneKabi, (ad) => sec(ad));
+        try {
+          etkin = goruntuleyiciKur(sahneKabi, (ad) => sec(ad));
+        } catch {
+          durum.textContent =
+            '3D gösterilemedi: tarayıcınızda WebGL kapalı ya da desteklenmiyor. Tüm yapılar Terimler sayfasında listelenir.';
+          return;
+        }
       }
-      // VITE_MODEL_EKI: .glb sunulamayan ortamlar için (örn. ".json" ile gömülü glTF kopyası).
+      // VITE_MODEL_EKI: .glb sunulamayan ortamlar için (".json": base64 GLB taşıyan kopya).
       const ek = (import.meta.env.VITE_MODEL_EKI as string | undefined) ?? '';
       parcalar = await etkin.yukle(`${import.meta.env.BASE_URL}modeller/${dosya()}${ek}`);
       listeyiCiz();
@@ -147,9 +153,9 @@ export function model3d(): HTMLElement {
         kip === 'organ'
           ? 'Döndürmek için sürükleyin, yakınlaştırmak için iki parmakla ya da tekerlekle oynatın. Bir organa dokunarak adını görün.'
           : 'İskelet tek parçadır: döndürülebilir ama kemikler tek tek seçilemez.';
-    } catch {
-      durum.textContent =
-        '3D model gösterilemedi. Tarayıcınız WebGL desteklemiyor olabilir. Tüm yapılar Terimler sayfasında listelenir.';
+    } catch (hata) {
+      const ayrinti = hata instanceof Error ? hata.message : String(hata);
+      durum.textContent = `3D model yüklenemedi (${ayrinti}). Tüm yapılar Terimler sayfasında listelenir.`;
     }
   }
 

@@ -104,7 +104,21 @@ export function goruntuleyiciKur(
 
   return {
     async yukle(url) {
-      const gltf = await new GLTFLoader().loadAsync(url);
+      const yukleyici = new GLTFLoader();
+      let gltf;
+      if (url.endsWith('.json')) {
+        // .glb sunulamayan ortam (Claude sayfası): JSON içinde base64 GLB. data: adresi
+        // kullanılmaz, çünkü güvenlik kuralı (CSP) data: indirmelerini engelleyebilir.
+        const yanit = await fetch(url);
+        if (!yanit.ok) throw new Error(`Model indirilemedi (HTTP ${yanit.status})`);
+        const { glb } = (await yanit.json()) as { glb: string };
+        const ikili = atob(glb);
+        const tampon = new Uint8Array(ikili.length);
+        for (let i = 0; i < ikili.length; i++) tampon[i] = ikili.charCodeAt(i);
+        gltf = await yukleyici.parseAsync(tampon.buffer, '');
+      } else {
+        gltf = await yukleyici.loadAsync(url);
+      }
       kok.clear();
       meshler.clear();
       gltf.scene.traverse((o) => {
