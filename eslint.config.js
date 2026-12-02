@@ -19,4 +19,6 @@ export default tseslint.config(
       ],
     },
   },
+  // Model hazırlama betikleri Node'da çalışır.
+  { files: ['araclar/**/*.mjs'], languageOptions: { globals: { ...globals.node } } },
 );

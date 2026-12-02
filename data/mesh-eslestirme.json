@@ -1,3 +1,23 @@
 {
-  "modeller": []
+  "modeller": [
+    {
+      "dosya": "sican-organlar.glb",
+      "eslesmeler": {
+        "beyin-arka": "org-cerebellum",
+        "beyin-yarikure-1": "org-cerebrum",
+        "beyin-yarikure-2": "org-cerebrum",
+        "karaciger": "org-hepar",
+        "akciger-sag": "org-pulmo",
+        "akciger-sol": "org-pulmo",
+        "kalp": "org-cor",
+        "bobrek-sag": "org-ren",
+        "bobrek-sol": "org-ren",
+        "dalak": "org-lien"
+      }
+    },
+    {
+      "dosya": "sican-iskelet.glb",
+      "eslesmeler": {}
+    }
+  ]
 }

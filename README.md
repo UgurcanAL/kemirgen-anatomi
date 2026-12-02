@@ -74,6 +74,30 @@ Terimler `data/terimler.json` dosyasındadır. Örnek kayıt:
 - Lisansı doğrulanamayan model depoya konmaz.
 - Her model için `ATIF.md` dosyası ve `data/kaynaklar.json` güncellenir.
 - Aday modeller: `docs/model-arastirma.md`.
+- Sitede iki model var: `public/modeller/sican-organlar.glb` (Zenodo, CC BY-NC 4.0, değiştirildi) ve `public/modeller/sican-iskelet.glb` (NIH 3D, CC BY 4.0, sadeleştirildi).
+- Parça adları ile terimler `data/mesh-eslestirme.json` dosyasında eşlenir; `tests/modeller.test.ts` her adın modelde bulunduğunu denetler.
+
+### 3D modelleri yeniden üretme
+
+Ham dosyalar depoya konmaz (`modeller-ham/` klasörü `.gitignore` içinde).
+
+1. Zenodo kaydındaki zip dosyasını (https://doi.org/10.5281/zenodo.3598649) `modeller-ham/zenodo/` içine açın. NIH 3D kaydındaki (https://3d.nih.gov/entries/3DPX-000361) GLB dosyasını `modeller-ham/nih/rat_skeleton.glb` olarak kaydedin.
+2. Organ boşluklarını ayırın. Organlar, 3D yazıcı bloğunun içindeki boşluklardır; betik ince dolum kanallarını keserek her boşluğu ayrı parça yapar:
+
+   ```sh
+   D=modeller-ham/zenodo/mgraeser-3DAnatomicalRatModel-face987
+   mkdir -p modeller-ham/ara
+   node araclar/bosluk-ayir.mjs "$D/1Brain.STL" modeller-ham/ara/1
+   node araclar/bosluk-ayir.mjs "$D/2a_Heart_RightLung_LeftLung_Liver_RightKidney_Aorta_VenaCava.STL" modeller-ham/ara/2a
+   node araclar/bosluk-ayir.mjs "$D/2a_Heart_RightLung_LeftLung_Liver_RightKidney_Aorta_VenaCava.STL" modeller-ham/ara/2aK 0.25 1.5
+   node araclar/bosluk-ayir.mjs "$D/3LeftKidney_Spleen.STL" modeller-ham/ara/3
+   ```
+
+   Her komut parçaların özetini ve önizleme resimlerini (`*-ust.png`, `*-yan.png`) üretir. Parça numaraları değişirse `araclar/model-hazirla.mjs` içindeki listeyi güncelleyin.
+
+3. GLB dosyalarını üretin: `node araclar/model-hazirla.mjs`. Sonucu kontrol etmek için: `node araclar/glb-ciz.mjs public/modeller/sican-organlar.glb modeller-ham/ara/son`.
+
+Beyin dosyası kendi koordinatlarında gelir. Gövde modelinin kafasındaki çanağa yerleştirildi: konum, deri modelinin yükseklik haritasından ölçüldü. Beyincik kaudale bakacak şekilde döndürüldü; bu yön ve parça adları uzman doğrulaması bekliyor.
 
 ## Katkı
 

@@ -25,3 +25,13 @@
   - Şartı: site ticari amaçla kullanılmaz.
 - **İskelet için:** 2 numaralı NIH modeli (CC BY). Tek parça olduğu için yalnızca "iskelet" katmanı olarak gösterilir. Kemik kemik tıklama yapılamaz; elle bölmek uzmanlık ve zaman ister.
 - **Fare:** Şimdilik 3D yok. Fare terimleri yalnızca liste, kart ve sınav bölümlerinde yer alır.
+
+## Karar (2026-12-03)
+
+Kullanıcı **ikisini birden** seçti: organlar (1 numara) ve iskelet (2 numara).
+
+- **Zenodo modeli:** Organlar 3D yazıcı bloğunun içindeki boşluklar olarak tasarlanmış. Bu yüzden ayırma, Blender yerine `araclar/bosluk-ayir.mjs` ile vokseller üzerinden yapıldı.
+  - 11 parça çıktı: beyin (3 parça), karaciğer, iki akciğer, kalp, damarlar, iki böbrek ve dalak.
+  - Damarlarda aorta ile vena cava birbirinden ayrılamadı, bu yüzden bir terime bağlanmadı.
+  - 2b dosyası vücut dışındaki dolum hortumlarıydı ve atıldı.
+- **NIH lisansı:** Lisans sürümü NIH 3D veri kaydındaki lisans bağlantısından doğrulandı: https://creativecommons.org/licenses/by/4.0/

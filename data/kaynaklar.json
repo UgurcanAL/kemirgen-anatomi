@@ -34,5 +34,23 @@
     "lisans": "",
     "erisim": "2026-12-03",
     "not": "Yayımlanmamış ders notu. Yıl ve kaynak olarak gösterme izni bekleniyor."
+  },
+  {
+    "id": "model-zenodo-sican-organ",
+    "tur": "model",
+    "kunye": "Exner, M., Szwargulski, P., Ludewig, P., Knopp, T., Graeser, M. (2020). 3DAnatomicalRatModel: A printable version of a 3D anatomical rat model (sürüm 1.0). Zenodo. doi:10.5281/zenodo.3598649. İlgili yayın: Exner ve ark. (2019), 3D Printed Anatomical Model of a Rat for Medical Imaging, Current Directions in Biomedical Engineering 5(1):187–190.",
+    "url": "https://doi.org/10.5281/zenodo.3598649",
+    "lisans": "CC-BY-NC-4.0",
+    "erisim": "2026-12-03",
+    "not": "Değiştirildi: 3D yazıcı modelinin blok içindeki organ boşlukları ayrı parçalara ayrıldı, dolum kanalları ve dış blok atıldı, beyin deri modelindeki yuvaya yerleştirildi, üçgen sayısı azaltıldı. Model tıbbi görüntüleme için basitleştirilmiş bir fantomdur; organ biçimleri gerçek anatomiyle birebir değildir. Ticari olmayan kullanım şartı vardır."
+  },
+  {
+    "id": "model-nih-sican-iskelet",
+    "tur": "model",
+    "kunye": "rednasnai (University of Notre Dame). Rat Skeleton, NIH 3D kaydı 3DPX-000361. İlgili yayın: Doney, E. ve ark. (2013). 3D printing of preclinical X-ray computed tomographic data sets. Journal of Visualized Experiments 73:e50250. doi:10.3791/50250.",
+    "url": "https://3d.nih.gov/entries/3DPX-000361",
+    "lisans": "CC-BY-4.0",
+    "erisim": "2026-12-03",
+    "not": "Değiştirildi: üçgen sayısı yaklaşık 100 binden 35 bine indirildi. Model tek parçadır; kemikler ayrı ayrı seçilemez."
   }
 ]
