@@ -15,7 +15,7 @@ export function model3d(): HTMLElement {
       'p',
       {},
       'Bu sayfanın metin karşılığı her zaman vardır: tüm yapıları ',
-      h('a', { href: '#/' }, 'Terimler'),
+      h('a', { href: '#terimler' }, 'Terimler'),
       ' sayfasında listeleyebilirsiniz.',
     ),
   );

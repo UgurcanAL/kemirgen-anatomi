@@ -10,21 +10,22 @@ import { model3d } from './sayfalar/model3d';
 type Sayfa = { baslik: string; ciz: () => HTMLElement };
 
 const yollar: Record<string, Sayfa> = {
-  '/': { baslik: 'Terimler', ciz: liste },
-  '/kartlar': { baslik: 'Kartlar', ciz: kartlar },
-  '/sinav': { baslik: 'Mini sınav', ciz: sinav },
-  '/3d': { baslik: '3D görüntüleyici', ciz: model3d },
-  '/yazdir': { baslik: 'Yazdırılabilir liste', ciz: yazdir },
-  '/kaynaklar': { baslik: 'Kaynaklar ve Atıflar', ciz: kaynaklarSayfasi },
-  '/hakkinda': { baslik: 'Hakkında', ciz: hakkinda },
+  terimler: { baslik: 'Terimler', ciz: liste },
+  kartlar: { baslik: 'Kartlar', ciz: kartlar },
+  sinav: { baslik: 'Mini sınav', ciz: sinav },
+  '3d': { baslik: '3D görüntüleyici', ciz: model3d },
+  yazdir: { baslik: 'Yazdırılabilir liste', ciz: yazdir },
+  kaynaklar: { baslik: 'Kaynaklar ve Atıflar', ciz: kaynaklarSayfasi },
+  hakkinda: { baslik: 'Hakkında', ciz: hakkinda },
 };
 
 const icerik = document.getElementById('icerik')!;
 let ilkYukleme = true;
 
 function yonlendir(): void {
-  const yol = location.hash.replace(/^#/, '') || '/';
-  const sayfa = yollar[yol] ?? yollar['/']!;
+  // Hem "#kartlar" hem eski "#/kartlar" biçimi kabul edilir.
+  const yol = location.hash.replace(/^#\/?/, '') || 'terimler';
+  const sayfa = yollar[yol] ?? yollar['terimler']!;
   icerik.replaceChildren(sayfa.ciz());
   document.title = `${sayfa.baslik} – Kemirgen Anatomisi`;
 
