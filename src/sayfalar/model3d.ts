@@ -139,7 +139,9 @@ export function model3d(): HTMLElement {
         const { goruntuleyiciKur } = await import('../uc-boyut/goruntuleyici');
         etkin = goruntuleyiciKur(sahneKabi, (ad) => sec(ad));
       }
-      parcalar = await etkin.yukle(`${import.meta.env.BASE_URL}modeller/${dosya()}`);
+      // VITE_MODEL_EKI: .glb sunulamayan ortamlar için (örn. ".json" ile gömülü glTF kopyası).
+      const ek = (import.meta.env.VITE_MODEL_EKI as string | undefined) ?? '';
+      parcalar = await etkin.yukle(`${import.meta.env.BASE_URL}modeller/${dosya()}${ek}`);
       listeyiCiz();
       durum.textContent =
         kip === 'organ'
