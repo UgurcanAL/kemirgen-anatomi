@@ -411,3 +411,37 @@ legend {
     animation: none !important;
   }
 }
+
+/* 3D görüntüleyici */
+.sahne {
+  width: 100%;
+  height: min(70vh, 32rem);
+  border: 1px solid #c9d3d8;
+  border-radius: 0.5rem;
+  background: #f3f6f7;
+  touch-action: none;
+  overflow: hidden;
+}
+.sahne canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.secili-parca {
+  margin-block: 1rem;
+}
+.parca-listesi {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.parca-listesi .dugme[aria-pressed='true'] {
+  outline: 3px solid var(--odak);
+}
+@media print {
+  .sahne {
+    display: none;
+  }
+}

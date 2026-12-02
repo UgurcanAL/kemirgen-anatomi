@@ -1,6 +1,6 @@
 // Basit çevrimdışı destek. Yalnızca bu sitenin kendi dosyalarını önbelleğe alır.
 // Sürüm değişince eski önbellek silinir.
-const SURUM = 'kemirgen-anatomi-v1';
+const SURUM = 'kemirgen-anatomi-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -17,8 +17,9 @@ self.addEventListener('fetch', (e) => {
   const istek = e.request;
   if (istek.method !== 'GET' || new URL(istek.url).origin !== self.location.origin) return;
 
-  // Sayfalar: önce ağ (güncel içerik), çevrimdışıysa önbellek.
-  if (istek.mode === 'navigate') {
+  // Sayfalar ve 3D modeller (adları sabit): önce ağ (güncel içerik), çevrimdışıysa önbellek.
+  const modelMi = new URL(istek.url).pathname.includes('/modeller/');
+  if (istek.mode === 'navigate' || modelMi) {
     e.respondWith(
       fetch(istek)
         .then((yanit) => {
@@ -26,7 +27,11 @@ self.addEventListener('fetch', (e) => {
           caches.open(SURUM).then((c) => c.put(istek, kopya));
           return yanit;
         })
-        .catch(() => caches.match(istek).then((y) => y || caches.match(self.registration.scope))),
+        .catch(() =>
+          caches
+            .match(istek)
+            .then((y) => y || (modelMi ? Response.error() : caches.match(self.registration.scope))),
+        ),
     );
     return;
   }
