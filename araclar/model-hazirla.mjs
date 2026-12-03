@@ -3,13 +3,11 @@
 // (komutlar README'deki "3D modelleri yeniden üretme" bölümünde).
 // Kullanım: node araclar/model-hazirla.mjs
 import { readFileSync, mkdirSync, statSync } from 'node:fs';
-import { NodeIO } from '@gltf-transform/core';
-import { weld, simplify, quantize, dedup, prune } from '@gltf-transform/functions';
-import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { weld, simplify, dedup, prune } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { stlOku } from './stl.mjs';
-import { glbYaz, ucgenSay } from './glb-yaz.mjs';
-import { semaOrganlar } from './sema-organlar.mjs';
+import { glbYaz, ucgenSay, glbIO, sikistir } from './glb-yaz.mjs';
+import { semaOrganlar, gozler } from './sema-organlar.mjs';
 import { waxholmBeyin } from './waxholm-beyin.mjs';
 
 const HAM = 'modeller-ham';
@@ -108,31 +106,85 @@ function yonelt(f) {
 }
 for (const o of ORGANLAR) o.ucgen = yonelt(o.ucgen);
 
-// Beyin: baskı modelinin şekilsiz beyni yerine Waxholm atlası (CC BY 4.0). Eski beynin kafatası
-// yuvasındaki kutusunun merkezine, kafa-kuyruk boyu aynı olacak biçimde yerleştirilir (yaklaşık).
-{
-  const eski = ORGANLAR.filter((o) => o.ad.startsWith('beyin-'));
+// Deri (govde) kesitleri: yerleşimler deriye göre ölçülür.
+const deri = ORGANLAR.find((o) => o.ad === 'govde').ucgen;
+/** X ve Y çevresindeki deri noktalarının Z aralığı. */
+function deriZ(x, y, pay = 1.5) {
+  let min = Infinity,
+    max = -Infinity;
+  for (let i = 0; i < deri.length; i += 3)
+    if (Math.abs(deri[i] - x) < pay && Math.abs(deri[i + 1] - y) < pay) {
+      min = Math.min(min, deri[i + 2]);
+      max = Math.max(max, deri[i + 2]);
+    }
+  return [min, max];
+}
+/** X aralığındaki derinin en üst (sırt) noktası. */
+function deriUst(x0, x1) {
+  let max = -Infinity;
+  for (let i = 0; i < deri.length; i += 3)
+    if (deri[i] >= x0 && deri[i] <= x1) max = Math.max(max, deri[i + 1]);
+  return max;
+}
+const kutuBul = (parcalar) => {
   const min = [Infinity, Infinity, Infinity],
     max = [-Infinity, -Infinity, -Infinity];
-  for (const o of eski)
+  for (const o of parcalar)
     for (let i = 0; i < o.ucgen.length; i += 3)
       for (let k = 0; k < 3; k++) {
         min[k] = Math.min(min[k], o.ucgen[i + k]);
         max[k] = Math.max(max[k], o.ucgen[i + k]);
       }
-  const merkez = min.map((v, k) => (v + max[k]) / 2);
+  return { min, max };
+};
+
+// Beyin: baskı modelinin şekilsiz beyni yerine Waxholm atlası (CC BY 4.0). Eski beynin kafa-kuyruk
+// boyu ve X konumu korunur; Z deri orta hattına, üstü deriden 1,5 mm (kafatası) aşağıya oturtulur.
+{
+  const eski = kutuBul(ORGANLAR.filter((o) => o.ad.startsWith('beyin-')));
+  const merkez = eski.min.map((v, k) => (v + eski.max[k]) / 2);
+  const yeni = await waxholmBeyin(merkez, eski.max[0] - eski.min[0]);
+  const k = kutuBul(yeni);
+  const xOrta = (k.min[0] + k.max[0]) / 2;
+  const [z0, z1] = deriZ(xOrta, (k.min[1] + k.max[1]) / 2, 2);
+  const kaydir = [
+    0,
+    deriUst(k.min[0], k.max[0]) - 1.5 - k.max[1],
+    (z0 + z1) / 2 - (k.min[2] + k.max[2]) / 2,
+  ];
   console.log(
-    'eski beyin kutusu',
-    min.map((v) => v.toFixed(1)),
-    max.map((v) => v.toFixed(1)),
+    'beyin kaydırma',
+    kaydir.map((v) => v.toFixed(1)),
   );
-  const yeni = await waxholmBeyin(merkez, max[0] - min[0]);
+  for (const o of yeni)
+    for (let i = 0; i < o.ucgen.length; i += 3)
+      for (let j = 0; j < 3; j++) o.ucgen[i + j] += kaydir[j];
   ORGANLAR.splice(
     0,
     ORGANLAR.length,
     ...ORGANLAR.filter((o) => !o.ad.startsWith('beyin-')),
     ...yeni,
   );
+
+  // Gözler (şematik): koku soğanlarının hizasında, kafanın iki yanında, deriden biraz içeride.
+  const kb = kutuBul(yeni.filter((o) => o.ad === 'koku-sogani'));
+  const r = 3; // sıçan gözü çapı yaklaşık 6 mm (uzman doğrulaması bekler)
+  const gx = kb.min[0];
+  const gy = (kb.min[1] + kb.max[1]) / 2;
+  const [gz0, gz1] = deriZ(gx, gy);
+  console.log('göz', gx.toFixed(1), gy.toFixed(1), gz0.toFixed(1), gz1.toFixed(1));
+  ORGANLAR.push({
+    ad: 'goz-sema',
+    ucgen: gozler(
+      [
+        [gx, gy, gz0 + r * 0.8],
+        [gx, gy, gz1 - r * 0.8],
+      ],
+      r,
+    ),
+    renk: [0.12, 0.1, 0.12],
+    oran: 1,
+  });
 }
 
 // Modelde olmayan sindirim organları: şematik (araclar/sema-organlar.mjs).
@@ -143,7 +195,7 @@ await glbYaz(`${CIKTI}/sican-organlar.glb`, ORGANLAR);
 // İskelet: NIH modeli tek parça; yalnızca sadeleştirilir. Yönelimi zaten ortak düzende
 // (+X kafa: göğüs kafesi bu uçta; +Y sırt: bel bölgesinde yalnız omurga, en üstte).
 {
-  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const io = await glbIO();
   const doc = await io.read(`${HAM}/nih/rat_skeleton.glb`);
   await MeshoptSimplifier.ready;
   for (const m of doc.getRoot().listMeshes())
@@ -153,8 +205,8 @@ await glbYaz(`${CIKTI}/sican-organlar.glb`, ORGANLAR);
     simplify({ simplifier: MeshoptSimplifier, ratio: 0.35, error: 0.002 }),
     dedup(),
     prune(),
-    quantize(),
   );
+  await sikistir(doc);
   for (const m of doc.getRoot().listMeshes()) m.setName('iskelet');
   for (const n of doc.getRoot().listNodes()) if (n.getMesh()) n.setName('iskelet');
   const dosya = `${CIKTI}/sican-iskelet.glb`;

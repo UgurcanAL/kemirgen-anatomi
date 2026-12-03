@@ -19,9 +19,9 @@ function modelDosyasi(tur: Tur, katman: Katman): string {
 
 const BILGI: Record<string, string> = {
   'fare-organlar.glb':
-    'Fare modeli Digimouse atlasından üretildi: bir farenin BT taraması ve ince dondurulmuş kesitleri üzerinde bir fare anatomisi uzmanının yardımıyla işaretlenmiş organlar. Bu atlasta bağırsaklar işaretlenmemiştir ve kuyruk yoktur.',
+    'Fare modeli Digimouse atlasından üretildi: bir farenin BT taraması ve ince dondurulmuş kesitleri üzerinde bir fare anatomisi uzmanının yardımıyla işaretlenmiş organlar. Atlasta olmayan bağırsaklar şematik olarak eklendi (gerçek tarama değil); kuyruk yoktur.',
   'sican-organlar.glb':
-    'Sıçan organ modeli, tıbbi görüntüleme için tasarlanmış basitleştirilmiş bir 3D baskı modelidir; organ biçimleri gerçek anatomiyle birebir değildir. Beyin, gerçek MR verisinden hazırlanan Waxholm sıçan beyni atlasından alındı ve kafatası yuvasına sığacak biçimde küçültüldü. Modelde olmayan mide ve bağırsaklar şematik olarak eklendi (gerçek tarama değil).',
+    'Sıçan organ modeli, tıbbi görüntüleme için tasarlanmış basitleştirilmiş bir 3D baskı modelidir; organ biçimleri gerçek anatomiyle birebir değildir. Beyin, gerçek MR verisinden hazırlanan Waxholm sıçan beyni atlasından alındı ve kafatası yuvasına sığacak biçimde küçültüldü. Modelde olmayan gözler, mide ve bağırsaklar şematik olarak eklendi (gerçek tarama değil).',
   'sican-iskelet.glb':
     'Sıçan iskeleti BT taramasından elde edilmiştir ve tek parçadır: kemikler tek tek seçilemez.',
 };
@@ -52,6 +52,7 @@ const ESLESMESIZ: Record<string, string> = {
   'beyin-diger': 'Beynin iç bölümleri (striatum ve diğerleri; terim eşlemesi yok)',
   goz: 'Göz (terim eşlemesi yok)',
   'gozyasi-bezi': 'Gözyaşı bezleri (terim eşlemesi yok)',
+  'goz-sema': 'Gözler (şematik; terim eşlemesi yok)',
   'cigneme-kasi': 'Çiğneme kasları (terim eşlemesi yok)',
   govde: 'Gövde (saydam)',
   iskelet: 'İskelet (tek parça)',

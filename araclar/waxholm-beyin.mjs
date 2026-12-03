@@ -111,6 +111,51 @@ export async function waxholmBeyin(hedefMerkez, hedefBoy, seviye = 1, seyrelt = 
     for (let i = 0; i < N; i++) if (g[i] === 9) g[i] = 0;
   }
 
+  // Her grupta yalnızca büyük bağlı bölgeler kalır (en büyüğün %5'inden küçük kopuk parçalar atılır).
+  {
+    const bilesen = new Int32Array(N).fill(-1);
+    const kuyruk = new Int32Array(N);
+    const boylar = [];
+    for (let s0 = 0; s0 < N; s0++) {
+      if (!g[s0] || bilesen[s0] >= 0) continue;
+      const no = boylar.length;
+      let bas = 0,
+        son = 0;
+      kuyruk[son++] = s0;
+      bilesen[s0] = no;
+      while (bas < son) {
+        const i = kuyruk[bas++];
+        const x = i % nx,
+          y = Math.floor(i / nx) % ny,
+          z = Math.floor(i / (nx * ny));
+        for (const [ok, j] of [
+          [x > 0, i - 1],
+          [x < nx - 1, i + 1],
+          [y > 0, i - nx],
+          [y < ny - 1, i + nx],
+          [z > 0, i - nx * ny],
+          [z < nz - 1, i + nx * ny],
+        ])
+          if (ok && bilesen[j] < 0 && g[j] === g[s0]) {
+            bilesen[j] = no;
+            kuyruk[son++] = j;
+          }
+      }
+      boylar.push({ grup: g[s0], boy: son });
+    }
+    const enBuyuk = {};
+    for (const b of boylar) enBuyuk[b.grup] = Math.max(enBuyuk[b.grup] ?? 0, b.boy);
+    let atilan = 0;
+    for (let i = 0; i < N; i++) {
+      const b = boylar[bilesen[i]];
+      if (b && b.boy < enBuyuk[b.grup] * 0.05) {
+        g[i] = 0;
+        atilan++;
+      }
+    }
+    console.log('Waxholm: atılan küçük parça vokseli', atilan);
+  }
+
   // Yönelim: kafa = beyincikten koku soğanına; sırt = beyin dışı gri madde (hipotalamus vb., grup 5)
   // ağırlık merkezinden telensefalona. Eksenler en büyük bileşene yuvarlanır.
   const merkez = (gr) => {

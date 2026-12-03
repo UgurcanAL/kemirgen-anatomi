@@ -6,6 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { analyzeOku, bulaniklastir, yuzeyCikar, yumusat, ucgenListesi } from './hacim.mjs';
 import { glbYaz } from './glb-yaz.mjs';
 import { ciz, pngYaz } from './png.mjs';
+import { fareBagirsaklari } from './sema-organlar.mjs';
 
 const onizleme = process.argv[2];
 const { X, Y, Z, voksel, veri } = analyzeOku('modeller-ham/digimouse/atlas/atlas_380x992x208');
@@ -74,8 +75,8 @@ const TANIM = [
   { ad: 'gozyasi-bezi', e: [12], f: 1, renk: [0.85, 0.75, 0.55], oran: 0.2 },
   { ad: 'cigneme-kasi', e: [11], f: 2, renk: [0.7, 0.3, 0.3], oran: 0.15 },
   { ad: 'kalp', e: [9], f: 2, renk: [0.75, 0.15, 0.2], oran: 0.25 },
-  { ad: 'akciger', e: [21], f: 2, renk: [0.93, 0.6, 0.62], oran: 0.15 },
-  { ad: 'karaciger', e: [18], f: 2, renk: [0.55, 0.18, 0.16], oran: 0.08 },
+  { ad: 'akciger', e: [21], f: 2, renk: [0.93, 0.6, 0.62], oran: 0.15, sigma: 1.8, yum: 25 },
+  { ad: 'karaciger', e: [18], f: 2, renk: [0.55, 0.18, 0.16], oran: 0.08, sigma: 1.8, yum: 25 },
   { ad: 'mide', e: [15], f: 2, renk: [0.9, 0.7, 0.55], oran: 0.2 },
   { ad: 'dalak', e: [16], f: 2, renk: [0.5, 0.15, 0.3], oran: 0.25 },
   { ad: 'pankreas', e: [17], f: 1, renk: [0.95, 0.8, 0.5], oran: 0.15 },
@@ -91,6 +92,9 @@ const PARCALAR = TANIM.map((t) => {
   console.log(t.ad, ucgen.length / 9, 'üçgen', Date.now() - bas, 'ms');
   return { ...t, ucgen };
 });
+// Atlasta bağırsak yok: şematik bağırsaklar (gerçek tarama değil; sayfada belirtilir).
+for (const b of fareBagirsaklari()) PARCALAR.push({ ...b, oran: 1 });
+
 // Gövde: atlastaki tüm etiketlerin dış yüzeyi (deri dahil).
 PARCALAR.push({
   ad: 'govde',

@@ -16,6 +16,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 export interface Goruntuleyici {
@@ -113,7 +114,8 @@ export function goruntuleyiciKur(
 
   return {
     async yukle(url) {
-      const yukleyici = new GLTFLoader();
+      // Model dosyaları meshopt ile sıkıştırılmıştır (EXT_meshopt_compression).
+      const yukleyici = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
       let gltf;
       if (url.endsWith('.json')) {
         // .glb sunulamayan ortam (Claude sayfası): JSON içinde base64 GLB. data: adresi

@@ -41,7 +41,11 @@
         "bobrekler": "org-ren",
         "bobrekustu-bezleri": "org-gl-suprarenalis",
         "testisler": "org-testis",
-        "idrar-kesesi": "org-vesica-urinaria"
+        "idrar-kesesi": "org-vesica-urinaria",
+        "ince-bagirsak-sema": "org-intestinum-tenue",
+        "sekum-sema": "org-cecum",
+        "kolon-sema": "org-colon",
+        "rektum-sema": "org-rectum"
       }
     }
   ]

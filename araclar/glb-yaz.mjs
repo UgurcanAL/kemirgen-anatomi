@@ -1,9 +1,24 @@
 // Üçgen listelerinden (Float32Array, 9 sayı = 1 üçgen) sadeleştirilmiş GLB yazar.
 import { statSync } from 'node:fs';
 import { Document, NodeIO } from '@gltf-transform/core';
-import { weld, simplifyPrimitive, quantize, dedup, prune } from '@gltf-transform/functions';
+import { weld, simplifyPrimitive, dedup, prune, meshopt } from '@gltf-transform/functions';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { MeshoptSimplifier } from 'meshoptimizer';
+import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+
+/** Meshopt sıkıştırmasını yazıp okuyabilen NodeIO. */
+export async function glbIO() {
+  await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
+  return new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
+    'meshopt.encoder': MeshoptEncoder,
+    'meshopt.decoder': MeshoptDecoder,
+  });
+}
+
+/** Kayıpsız sayılabilecek nicemleme + meshopt sıkıştırması (EXT_meshopt_compression). */
+export async function sikistir(doc) {
+  await MeshoptEncoder.ready;
+  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+}
 
 export const ucgenSay = (m) => {
   const p = m.listPrimitives()[0];
@@ -50,8 +65,9 @@ export async function glbYaz(dosya, parcalar) {
     mesh.setExtras({});
   }
   // Normaller dosyaya yazılmaz (köşeleri ayırır, boyutu büyütür); görüntüleyici kendisi hesaplar.
-  await doc.transform(dedup(), prune(), quantize());
-  await new NodeIO().registerExtensions(ALL_EXTENSIONS).write(dosya, doc);
+  await doc.transform(dedup(), prune());
+  await sikistir(doc);
+  await (await glbIO()).write(dosya, doc);
   const ucgen = doc
     .getRoot()
     .listMeshes()

@@ -106,50 +106,156 @@ const birlestir = (...parcalar) => {
   return o;
 };
 
-/** İnce bağırsak: karın ortasında kıvrımlı tek boru (yılan biçimli katmanlar). */
-function inceBagirsak() {
-  const n = [];
-  const katmanlar = [7, 12]; // Y (karın tarafına yakın iki kat)
-  let yon = 1;
-  for (const y of katmanlar)
-    for (let x = -122; x >= -160; x -= 6.5) {
-      const zs = yon > 0 ? [14, 26, 38] : [38, 26, 14];
-      for (const z of zs) n.push([x + (z === 26 ? -1.5 : 0), y, z]);
-      yon = -yon;
-    }
-  return boru(n, 2.2, 6, 10);
-}
+/**
+ * Şablon koordinatları sıçan modelindedir. Başka bir model için ayar.donustur(p) şablon noktasını
+ * hedef modele taşır (eksen başına doğrusal); ayar.yaricap boru/elipsoid yarıçap çarpanıdır;
+ * ayar.haric atlanacak parça adları (ör. modelde gerçek mide varsa 'mide-sema').
+ */
+export function semaOrganlar(ayar = {}) {
+  const T = ayar.donustur ?? ((p) => p);
+  const k = ayar.yaricap ?? 1;
+  const yol = (noktalar) => noktalar.map(T);
+  const R = (r) => (typeof r === 'function' ? (t) => r(t) * k : r * k);
+  const elip = (m, r) => {
+    // Eksen başına ölçek, merkezin iki yanındaki noktaların dönüşümünden bulunur.
+    const c = T(m);
+    const o = [0, 1, 2].map((i) => {
+      const p = [...m];
+      p[i] += 1;
+      return Math.abs(T(p)[i] - c[i]);
+    });
+    return elipsoid(
+      c,
+      r.map((v, i) => v * o[i]),
+    );
+  };
 
-export function semaOrganlar() {
-  return [
+  /** İnce bağırsak: karın ortasında kıvrımlı tek boru (yılan biçimli iki kat). */
+  const inceBagirsak = () => {
+    const n = [];
+    let yon = 1;
+    for (const y of [7, 12])
+      for (let x = -122; x >= -160; x -= 6.5) {
+        const zs = yon > 0 ? [14, 26, 38] : [38, 26, 14];
+        for (const z of zs) n.push([x + (z === 26 ? -1.5 : 0), y, z]);
+        yon = -yon;
+      }
+    return boru(yol(n), R(2.2), 6, 10);
+  };
+
+  const parcalar = [
     {
       ad: 'mide-sema',
       // Sol kraniyal karın, karaciğerin kaudali; uzun ekseni enine.
-      ucgen: birlestir(
-        elipsoid([-114, 13, 16], [8, 7, 11]),
-        boru(
-          [
-            [-110, 15, 26],
-            [-111, 14, 22],
-            [-113, 13, 19],
-          ],
-          2.2,
+      ucgen: () =>
+        birlestir(
+          elip([-114, 13, 16], [8, 7, 11]),
+          boru(
+            yol([
+              [-110, 15, 26],
+              [-111, 14, 22],
+              [-113, 13, 19],
+            ]),
+            R(2.2),
+          ),
         ),
-      ),
       renk: [0.9, 0.72, 0.6],
     },
-    { ad: 'ince-bagirsak-sema', ucgen: inceBagirsak(), renk: [0.95, 0.75, 0.62] },
+    { ad: 'ince-bagirsak-sema', ucgen: inceBagirsak, renk: [0.95, 0.75, 0.62] },
     {
       ad: 'sekum-sema',
       // Sol kaudal karında virgül biçimli büyük kese.
+      ucgen: () =>
+        boru(
+          yol([
+            [-150, 10, 20],
+            [-160, 9, 13],
+            [-170, 10, 12],
+            [-174, 12, 18],
+          ]),
+          R((t) => 6.5 - 3.5 * t),
+          10,
+          16,
+        ),
+      renk: [0.8, 0.62, 0.45],
+    },
+    {
+      ad: 'kolon-sema',
+      ucgen: () =>
+        boru(
+          yol([
+            [-150, 12, 22],
+            [-140, 15, 30],
+            [-135, 18, 38],
+            [-150, 20, 40],
+            [-168, 20, 32],
+            [-178, 20, 26],
+          ]),
+          R(2.4),
+        ),
+      renk: [0.72, 0.55, 0.42],
+    },
+    {
+      ad: 'rektum-sema',
+      ucgen: () =>
+        boru(
+          yol([
+            [-178, 20, 26],
+            [-188, 18, 25],
+            [-197, 14, 25],
+          ]),
+          R(2.2),
+        ),
+      renk: [0.68, 0.48, 0.38],
+    },
+  ];
+  return parcalar
+    .filter((p) => !(ayar.haric ?? []).includes(p.ad))
+    .map((p) => ({ ...p, ucgen: p.ucgen() }));
+}
+
+/** Sıçan modelindeki göz yuvası için şematik göz (siyah küre). */
+export function gozler(merkezler, yaricap) {
+  return birlestir(...merkezler.map((m) => elipsoid(m, [yaricap, yaricap, yaricap], 20, 14)));
+}
+
+/** Yılan biçimli kıvrımlar: X aralığında, verilen Y katmanlarında, Z aralığında gidip gelen boru. */
+function serpantin(x0, x1, zMin, zMax, katmanlar, r) {
+  const n = [];
+  const satir = Math.max(2, Math.floor(Math.abs(x1 - x0) / (2.4 * r)) + 1);
+  let yon = 1;
+  for (const y of katmanlar)
+    for (let i = 0; i < satir; i++) {
+      const x = x0 + ((x1 - x0) * i) / (satir - 1);
+      const zs = yon > 0 ? [zMin, (zMin + zMax) / 2, zMax] : [zMax, (zMin + zMax) / 2, zMin];
+      for (const z of zs) n.push([x, y, z]);
+      yon = -yon;
+    }
+  return boru(n, r, 6, 10);
+}
+
+/**
+ * Fare (Digimouse) modeli için şematik bağırsaklar. Digimouse ortak yönelimde ölçüldü:
+ * karaciğer X -62..-44, böbrekler X -66..-54 / Y 11.5..18.4, idrar kesesi X -74..-66 / Y 2.8..9.6,
+ * testisler X -84..-72, orta hat Z≈-18, hayvanın solu -Z. Mide gerçek atlastan gelir, eklenmez.
+ */
+export function fareBagirsaklari() {
+  return [
+    {
+      ad: 'ince-bagirsak-sema',
+      ucgen: serpantin(-59.5, -66, -25, -11, [4.2, 6.6], 0.95),
+      renk: [0.95, 0.75, 0.62],
+    },
+    {
+      ad: 'sekum-sema',
       ucgen: boru(
         [
-          [-150, 10, 20],
-          [-160, 9, 13],
-          [-170, 10, 12],
-          [-174, 12, 18],
+          [-64, 7, -21],
+          [-68, 6.5, -26],
+          [-72, 7.5, -27],
+          [-74, 9, -23.5],
         ],
-        (t) => 6.5 - 3.5 * t,
+        (t) => 2.6 - 1.4 * t,
         10,
         16,
       ),
@@ -159,14 +265,14 @@ export function semaOrganlar() {
       ad: 'kolon-sema',
       ucgen: boru(
         [
-          [-150, 12, 22],
-          [-140, 15, 30],
-          [-135, 18, 38],
-          [-150, 20, 40],
-          [-168, 20, 32],
-          [-178, 20, 26],
+          [-64.5, 8.5, -20],
+          [-61, 9.5, -12],
+          [-60, 10, -9.5],
+          [-64, 10.5, -10.5],
+          [-69, 10.8, -15],
+          [-74, 11, -18],
         ],
-        2.4,
+        1.0,
       ),
       renk: [0.72, 0.55, 0.42],
     },
@@ -174,11 +280,11 @@ export function semaOrganlar() {
       ad: 'rektum-sema',
       ucgen: boru(
         [
-          [-178, 20, 26],
-          [-188, 18, 25],
-          [-197, 14, 25],
+          [-74, 11, -18],
+          [-79, 10.8, -18],
+          [-84, 9.5, -18],
         ],
-        2.2,
+        0.95,
       ),
       renk: [0.68, 0.48, 0.38],
     },

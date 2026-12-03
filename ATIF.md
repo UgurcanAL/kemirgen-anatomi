@@ -12,7 +12,8 @@ Sitedeki "Kaynaklar ve Atıflar" sayfası `data/kaynaklar.json` dosyasından ür
 
 - **CC BY-NC 4.0** şartı: site ve organ modeli ticari amaçla kullanılamaz.
 - Organ modeli, tıbbi görüntüleme için tasarlanmış basitleştirilmiş bir fantomdur; organ biçimleri gerçek anatomiyle birebir değildir (örneğin akciğerler kutu biçimlidir).
-- Sıçan modelindeki mide, ince bağırsak, sekum, kolon ve rektum **şematiktir**: hiçbir kaynaktan alınmadı, basit şekillerle çizildi (`araclar/sema-organlar.mjs`). Konum ve biçim uzman doğrulaması bekliyor.
+- **Şematik parçalar** (hiçbir kaynaktan alınmadı, basit şekillerle çizildi; `araclar/sema-organlar.mjs`): sıçanda gözler, mide, ince bağırsak, sekum, kolon ve rektum; farede ince bağırsak, sekum, kolon ve rektum. Mesh adları `-sema` ile biter; sayfada "(şematik)" yazar. Konum ve biçim uzman doğrulaması bekliyor.
+- Sıçan beyni deri modeline göre oturtuldu: orta hatta, üstü deriden 1,5 mm aşağıda; gözler koku soğanlarının hizasında.
 - **CC BY-SA 4.0** şartı (fare modeli): `fare-organlar.glb` dosyasını değiştirip paylaşan kişi de aynı lisansla paylaşmalıdır. Bu şart sitenin geri kalanını kapsamaz. Atlasta bağırsaklar ve kuyruk yoktur.
 - Tüm modeller ortak yönelime döndürüldü (+X kafa, +Y sırt). Yön belirleme organ konumlarından yapıldı; uzman doğrulaması bekliyor.
 - Parça–terim eşleşmeleri (`data/mesh-eslestirme.json`) uzman doğrulaması bekliyor. Özellikle beyin parçalarının (iki yarıküre + arka bölüm) cerebrum/cerebellum olarak adlandırılması ve sağ/sol tarafların dosya adlarından çıkarılması doğrulanmadı.
