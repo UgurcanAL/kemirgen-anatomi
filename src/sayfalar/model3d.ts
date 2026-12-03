@@ -19,9 +19,9 @@ function modelDosyasi(tur: Tur, katman: Katman): string {
 
 const BILGI: Record<string, string> = {
   'fare-organlar.glb':
-    'Fare modeli, gerçek farelerin mikro-BT (röntgen tomografisi) taramalarında araştırmacıların işaretlediği organ sınırlarından üretildi. Tarama boyundan leğene kadardır: kafa, bacak uçları ve kuyruk yoktur. Bağırsaklar taramada tek parça işaretlendiği için ince ve kalın bağırsak ayrı değildir.',
+    'Fare modeli Digimouse atlasından üretildi: bir farenin BT taraması ve ince dondurulmuş kesitleri üzerinde bir fare anatomisi uzmanının yardımıyla işaretlenmiş organlar. Bu atlasta bağırsaklar işaretlenmemiştir ve kuyruk yoktur.',
   'sican-organlar.glb':
-    'Sıçan organ modeli, tıbbi görüntüleme için tasarlanmış basitleştirilmiş bir 3D baskı modelidir; organ biçimleri gerçek anatomiyle birebir değildir. Mide ve bağırsaklar bu modelde yoktur.',
+    'Sıçan organ modeli, tıbbi görüntüleme için tasarlanmış basitleştirilmiş bir 3D baskı modelidir; organ biçimleri gerçek anatomiyle birebir değildir. Beyin, gerçek MR verisinden hazırlanan Waxholm sıçan beyni atlasından alındı ve kafatası yuvasına sığacak biçimde küçültüldü. Modelde olmayan mide ve bağırsaklar şematik olarak eklendi (gerçek tarama değil).',
   'sican-iskelet.glb':
     'Sıçan iskeleti BT taramasından elde edilmiştir ve tek parçadır: kemikler tek tek seçilemez.',
 };
@@ -41,18 +41,25 @@ const EKLER: Record<string, string> = {
   'akciger-sol': ' (sol)',
   'bobrek-sag': ' (sağ)',
   'bobrek-sol': ' (sol)',
-  'beyin-yarikure-1': ' (yarıküre 1)',
-  'beyin-yarikure-2': ' (yarıküre 2)',
   bobrekler: ' (iki böbrek)',
+  'bobrekustu-bezleri': ' (iki bez)',
+  testisler: ' (iki testis)',
   akciger: ' (iki akciğer)',
 };
 /** Terime bağlanmamış, yalnızca görünen parçalar. */
 const ESLESMESIZ: Record<string, string> = {
   damarlar: 'Büyük damarlar (terim eşlemesi yok)',
-  bagirsaklar: 'Bağırsaklar (ince + kalın, ayrılmamış; terim eşlemesi yok)',
+  'beyin-diger': 'Beynin iç bölümleri (striatum ve diğerleri; terim eşlemesi yok)',
+  goz: 'Göz (terim eşlemesi yok)',
+  'gozyasi-bezi': 'Gözyaşı bezleri (terim eşlemesi yok)',
+  'cigneme-kasi': 'Çiğneme kasları (terim eşlemesi yok)',
   govde: 'Gövde (saydam)',
   iskelet: 'İskelet (tek parça)',
 };
+
+/** Gerçek tarama olmayan, elle çizilmiş parçalar (mesh adı -sema ile biter). */
+const semaMi = (mesh: string) => mesh.endsWith('-sema');
+const ek = (mesh: string) => `${EKLER[mesh] ?? ''}${semaMi(mesh) ? ' (şematik)' : ''}`;
 
 function terimBul(dosya: string, mesh: string): Terim | undefined {
   const id = eslestirme.modeller.find((m) => m.dosya === dosya)?.eslesmeler[mesh];
@@ -62,7 +69,7 @@ function terimBul(dosya: string, mesh: string): Terim | undefined {
 function parcaAdi(dosya: string, mesh: string): string {
   const t = terimBul(dosya, mesh);
   if (!t) return ESLESMESIZ[mesh] ?? mesh;
-  return `${t.latin}${EKLER[mesh] ?? ''}`;
+  return `${t.latin}${ek(mesh)}`;
 }
 
 function terimKarti(dosya: string, mesh: string | null): HTMLElement {
@@ -78,7 +85,7 @@ function terimKarti(dosya: string, mesh: string | null): HTMLElement {
   return h(
     'div',
     {},
-    h('h2', { lang: 'la' }, `${t.latin}${EKLER[mesh] ?? ''}`),
+    h('h2', { lang: 'la' }, `${t.latin}${ek(mesh)}`),
     rozet(t),
     h(
       'dl',
@@ -87,6 +94,13 @@ function terimKarti(dosya: string, mesh: string | null): HTMLElement {
       h('div', {}, h('dt', {}, 'TR'), h('dd', {}, alanMetni(t.tr))),
       h('div', {}, h('dt', {}, 'EN'), h('dd', { lang: 'en' }, alanMetni(t.en))),
     ),
+    semaMi(mesh)
+      ? h(
+          'p',
+          { class: 'bilgi' },
+          'Bu parça şematiktir: gerçek bir taramadan değil, basit şekillerle çizildi. Konumu ve biçimi yaklaşıktır.',
+        )
+      : null,
     h('p', { class: 'kaynak' }, 'Parça–terim eşleşmesi uzman doğrulaması bekliyor.'),
   );
 }
@@ -277,7 +291,7 @@ export function model3d(): HTMLElement {
     h(
       'p',
       { class: 'kaynak' },
-      'Modeller: Rosenhain ve ark. (2018), mikro-BT organ segmentasyon veritabanı, figshare, CC0 (yüzeye dönüştürüldü); Exner ve ark. (2020), 3DAnatomicalRatModel, Zenodo, CC BY-NC 4.0 (değiştirildi); rednasnai / University of Notre Dame, Rat Skeleton, NIH 3D 3DPX-000361, CC BY 4.0 (sadeleştirildi). Ayrıntılar: ',
+      'Modeller: Dogdas ve ark. (2007), Digimouse, USC, CC BY-SA 4.0 (yüzeye dönüştürüldü; türetilen fare modeli de CC BY-SA 4.0); Exner ve ark. (2020), 3DAnatomicalRatModel, Zenodo, CC BY-NC 4.0 (değiştirildi); Waxholm Space sıçan beyni atlası v4, Papp ve ark. (2014) / Kleven ve ark. (2023), CC BY 4.0 (yüzeye dönüştürüldü); rednasnai / University of Notre Dame, Rat Skeleton, NIH 3D 3DPX-000361, CC BY 4.0 (sadeleştirildi). Ayrıntılar: ',
       h('a', { href: '#kaynaklar' }, 'Kaynaklar ve Atıflar'),
       '. Metin karşılığı: ',
       h('a', { href: '#terimler' }, 'Terimler'),

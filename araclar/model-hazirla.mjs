@@ -9,6 +9,8 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { stlOku } from './stl.mjs';
 import { glbYaz, ucgenSay } from './glb-yaz.mjs';
+import { semaOrganlar } from './sema-organlar.mjs';
+import { waxholmBeyin } from './waxholm-beyin.mjs';
 
 const HAM = 'modeller-ham';
 const ARA = `${HAM}/ara`;
@@ -105,6 +107,36 @@ function yonelt(f) {
   return o;
 }
 for (const o of ORGANLAR) o.ucgen = yonelt(o.ucgen);
+
+// Beyin: baskı modelinin şekilsiz beyni yerine Waxholm atlası (CC BY 4.0). Eski beynin kafatası
+// yuvasındaki kutusunun merkezine, kafa-kuyruk boyu aynı olacak biçimde yerleştirilir (yaklaşık).
+{
+  const eski = ORGANLAR.filter((o) => o.ad.startsWith('beyin-'));
+  const min = [Infinity, Infinity, Infinity],
+    max = [-Infinity, -Infinity, -Infinity];
+  for (const o of eski)
+    for (let i = 0; i < o.ucgen.length; i += 3)
+      for (let k = 0; k < 3; k++) {
+        min[k] = Math.min(min[k], o.ucgen[i + k]);
+        max[k] = Math.max(max[k], o.ucgen[i + k]);
+      }
+  const merkez = min.map((v, k) => (v + max[k]) / 2);
+  console.log(
+    'eski beyin kutusu',
+    min.map((v) => v.toFixed(1)),
+    max.map((v) => v.toFixed(1)),
+  );
+  const yeni = await waxholmBeyin(merkez, max[0] - min[0]);
+  ORGANLAR.splice(
+    0,
+    ORGANLAR.length,
+    ...ORGANLAR.filter((o) => !o.ad.startsWith('beyin-')),
+    ...yeni,
+  );
+}
+
+// Modelde olmayan sindirim organları: şematik (araclar/sema-organlar.mjs).
+for (const o of semaOrganlar()) ORGANLAR.push({ ...o, oran: 1 });
 
 await glbYaz(`${CIKTI}/sican-organlar.glb`, ORGANLAR);
 

@@ -3,16 +3,22 @@
     {
       "dosya": "sican-organlar.glb",
       "eslesmeler": {
-        "beyin-arka": "org-cerebellum",
-        "beyin-yarikure-1": "org-cerebrum",
-        "beyin-yarikure-2": "org-cerebrum",
         "karaciger": "org-hepar",
         "akciger-sag": "org-pulmo",
         "akciger-sol": "org-pulmo",
         "kalp": "org-cor",
         "bobrek-sag": "org-ren",
         "bobrek-sol": "org-ren",
-        "dalak": "org-lien"
+        "dalak": "org-lien",
+        "mide-sema": "org-ventriculus",
+        "ince-bagirsak-sema": "org-intestinum-tenue",
+        "sekum-sema": "org-cecum",
+        "kolon-sema": "org-colon",
+        "rektum-sema": "org-rectum",
+        "beyin-buyuk": "org-cerebrum",
+        "beyincik": "org-cerebellum",
+        "koku-sogani": "org-bulbus-olfactorius",
+        "medulla": "org-medulla-oblongata"
       }
     },
     {
@@ -22,13 +28,19 @@
     {
       "dosya": "fare-organlar.glb",
       "eslesmeler": {
+        "beyin-buyuk": "org-cerebrum",
+        "beyincik": "org-cerebellum",
+        "koku-sogani": "org-bulbus-olfactorius",
+        "medulla": "org-medulla-oblongata",
         "kalp": "org-cor",
         "akciger": "org-pulmo",
-        "soluk-borusu": "org-trachea",
         "karaciger": "org-hepar",
         "mide": "org-ventriculus",
         "dalak": "org-lien",
+        "pankreas": "org-pancreas",
         "bobrekler": "org-ren",
+        "bobrekustu-bezleri": "org-gl-suprarenalis",
+        "testisler": "org-testis",
         "idrar-kesesi": "org-vesica-urinaria"
       }
     }

@@ -97,11 +97,10 @@ Ham dosyalar depoya konmaz (`modeller-ham/` klasörü `.gitignore` içinde).
 
 3. GLB dosyalarını üretin: `node araclar/model-hazirla.mjs`. Sonucu kontrol etmek için: `node araclar/glb-ciz.mjs public/modeller/sican-organlar.glb modeller-ham/ara/son`.
 
-4. Fare modeli (Rosenhain ve ark. 2018, CC0, figshare): 4,5 GB'lık zip'in tamamı indirilmez; yalnızca bir taramanın dosyaları parça parça (HTTP Range) alınır:
+4. Fare modeli (Digimouse, CC BY-SA 4.0): http://neuroimage.usc.edu/mouse_atlas/atlas.zip dosyasını `modeller-ham/digimouse/` içine açın, sonra:
 
    ```sh
-   U=https://ndownloader.figshare.com/files/12981293
-   node araclar/zip-uzak.mjs al "$U" 'M01_0.25h/(Organ2|Bed).(cls|hdr|img) Gövde modelinin kafasındaki çanağa yerleştirildi: konum, deri modelinin yükseklik haritasından ölçüldü. Beyincik kaudale bakacak şekilde döndürüldü; bu yön ve parça adları uzman doğrulaması bekliyor.
+   node araclar/digimouse-hazirla.mjs   # isteğe bağlı önizleme: node araclar/digimouse-hazirla.mjs <önek>
    ```
 
 ## Katkı
@@ -119,6 +118,8 @@ Ham dosyalar depoya konmaz (`modeller-ham/` klasörü `.gitignore` içinde).
   ```
 
   ```
+
+5. Sıçan beyni (Waxholm v4, CC BY 4.0): Zenodo 8092060 kaydındaki `WHS_SD_rat_atlas_v4p1.h5` ve `WHS_SD_rat_atlas_v4_labels.ilf` dosyalarını `modeller-ham/waxholm/` içine indirin (ilf dosyasını `labels.ilf` adıyla). `model-hazirla.mjs` bunları kullanır.
 
 Tüm modeller ortak yönelimdedir: +X kafa, +Y sırt. Görüntüleyici karın tarafından, kafa yukarıda bakar (diseksiyondaki gibi).
 

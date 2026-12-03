@@ -99,7 +99,8 @@ export function kaynaklariDogrula(veri: unknown): string[] {
 }
 
 /** Değiştirmeye (mesh ayırma, sıkıştırma) izin veren lisanslar. ND lisanslar bilinçli olarak yok. */
-export const IZINLI_MODEL_LISANSLARI = ['CC0-1.0', 'CC-BY-4.0', 'CC-BY-NC-4.0'];
+// CC-BY-SA-4.0: kullanıcı Digimouse için onayladı (2026-12-03); türetilen model dosyası da CC BY-SA 4.0.
+export const IZINLI_MODEL_LISANSLARI = ['CC0-1.0', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-SA-4.0'];
 
 export function eslestirmeyiDogrula(veri: unknown, terimler: readonly Terim[]): string[] {
   const hatalar: string[] = [];

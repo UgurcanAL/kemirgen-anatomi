@@ -45,6 +45,15 @@
     "not": "Değiştirildi: 3D yazıcı modelinin blok içindeki organ boşlukları ayrı parçalara ayrıldı, dolum kanalları ve dış blok atıldı, beyin deri modelindeki yuvaya yerleştirildi, üçgen sayısı azaltıldı. Model tıbbi görüntüleme için basitleştirilmiş bir fantomdur; organ biçimleri gerçek anatomiyle birebir değildir. Ticari olmayan kullanım şartı vardır."
   },
   {
+    "id": "model-waxholm-sican-beyin",
+    "tur": "model",
+    "kunye": "Waxholm Space atlas of the Sprague Dawley rat brain, v4 (BigDataViewer kopyası: Chiaruttini, N., Zenodo, doi:10.5281/zenodo.8092060). Yayınlar: Papp, E. A., Leergaard, T. B., Calabrese, E., Johnson, G. A., Bjaalie, J. G. (2014). NeuroImage 97:374-386. doi:10.1016/j.neuroimage.2014.04.001; Kleven, H. ve ark. (2023). Nature Methods 20:1822-1829. doi:10.1038/s41592-023-02034-3.",
+    "url": "https://doi.org/10.5281/zenodo.8092060",
+    "lisans": "CC-BY-4.0",
+    "erisim": "2026-12-03",
+    "not": "Değiştirildi: etiketler 5 gruba toplandı (telensefalon, koku soğanı, beyincik, miyelensefalon, diğer); beyaz cevher en yakın gruba katıldı; yüzey çıkarıldı, yumuşatıldı; baskı modelinin kafatası yuvasına sığacak biçimde eşit ölçekle küçültüldü (yaklaşık 0,66). Yerleşim yaklaşıktır."
+  },
+  {
     "id": "model-nih-sican-iskelet",
     "tur": "model",
     "kunye": "rednasnai (University of Notre Dame). Rat Skeleton, NIH 3D kaydı 3DPX-000361. İlgili yayın: Doney, E. ve ark. (2013). 3D printing of preclinical X-ray computed tomographic data sets. Journal of Visualized Experiments 73:e50250. doi:10.3791/50250.",
@@ -54,12 +63,12 @@
     "not": "Değiştirildi: üçgen sayısı yaklaşık 100 binden 35 bine indirildi. Model tek parçadır; kemikler ayrı ayrı seçilemez."
   },
   {
-    "id": "model-rosenhain-fare-organ",
+    "id": "model-digimouse",
     "tur": "model",
-    "kunye": "Rosenhain, S., Magnuska, Z. A., Yamoah, G. G., Al Rawashdeh, W., Kiessling, F., Gremse, F. (2018). A preclinical micro-computed tomography database including 3D whole body organ segmentations. Scientific Data 5:180294. doi:10.1038/sdata.2018.294. Veri: \"Native CTscans with manual organ segmentation\", figshare, doi:10.6084/m9.figshare.7058615.v1.",
-    "url": "https://doi.org/10.6084/m9.figshare.7058615.v1",
-    "lisans": "CC0-1.0",
+    "kunye": "Dogdas, B., Stout, D., Chatziioannou, A. F., Leahy, R. M. (2007). Digimouse: a 3D whole body mouse atlas from CT and cryosection data. Physics in Medicine and Biology 52(3):577-587. doi:10.1088/0031-9155/52/3/003. Veri: Digimouse atlası, USC Biomedical Imaging Group.",
+    "url": "https://neuroimage.usc.edu/neuro/Digimouse",
+    "lisans": "CC-BY-SA-4.0",
     "erisim": "2026-12-03",
-    "not": "Değiştirildi: M01 (0.25h) taramasının organ etiketlerinden (Organ2) ve gövde maskesinden (Bed, etiket 1) yüzey çıkarıldı, yumuşatıldı, sadeleştirildi ve GLB'ye çevrildi. Taramada kafa ve kuyruk yoktur; bağırsaklar tek etikettir."
+    "not": "Değiştirildi: atlas etiketlerinden yüzey çıkarıldı, yumuşatıldı, sadeleştirildi, ortak yönelime döndürüldü ve GLB'ye çevrildi; striatum ve \"beynin geri kalanı\" tek parça yapıldı. Türetilen dosya (public/modeller/fare-organlar.glb) CC BY-SA 4.0 ile paylaşılır. Atlasta bağırsaklar ve kuyruk yoktur."
   }
 ]
