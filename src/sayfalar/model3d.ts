@@ -7,10 +7,32 @@ import type { Goruntuleyici } from '../uc-boyut/goruntuleyici';
 
 const eslestirme = eslestirmeJson as MeshEslestirme;
 
-type Kip = 'organ' | 'iskelet';
-const KIPLER: Record<Kip, { dosya: string; ad: string }> = {
-  organ: { dosya: 'sican-organlar.glb', ad: 'Organlar' },
-  iskelet: { dosya: 'sican-iskelet.glb', ad: 'İskelet' },
+type Tur = 'fare' | 'sican';
+type Katman = 'organ' | 'iskelet';
+const TURLER: Record<Tur, string> = { fare: 'Fare', sican: 'Sıçan' };
+const KATMANLAR: Record<Katman, string> = { organ: 'Organlar', iskelet: 'İskelet' };
+
+function modelDosyasi(tur: Tur, katman: Katman): string {
+  if (tur === 'fare') return 'fare-organlar.glb';
+  return katman === 'organ' ? 'sican-organlar.glb' : 'sican-iskelet.glb';
+}
+
+const BILGI: Record<string, string> = {
+  'fare-organlar.glb':
+    'Fare modeli, gerçek farelerin mikro-BT (röntgen tomografisi) taramalarında araştırmacıların işaretlediği organ sınırlarından üretildi. Tarama boyundan leğene kadardır: kafa, bacak uçları ve kuyruk yoktur. Bağırsaklar taramada tek parça işaretlendiği için ince ve kalın bağırsak ayrı değildir.',
+  'sican-organlar.glb':
+    'Sıçan organ modeli, tıbbi görüntüleme için tasarlanmış basitleştirilmiş bir 3D baskı modelidir; organ biçimleri gerçek anatomiyle birebir değildir. Mide ve bağırsaklar bu modelde yoktur.',
+  'sican-iskelet.glb':
+    'Sıçan iskeleti BT taramasından elde edilmiştir ve tek parçadır: kemikler tek tek seçilemez.',
+};
+
+/** Aç-kapa kutusuyla gösterilen yardımcı parçalar ve ilk durumları (model dosyasına göre). */
+const YARDIMCI: Record<string, { ad: string; acik: Record<string, boolean> }> = {
+  govde: {
+    ad: 'Gövdeyi göster',
+    acik: { 'fare-organlar.glb': true, 'sican-organlar.glb': false },
+  },
+  iskelet: { ad: 'İskeleti göster', acik: { 'fare-organlar.glb': false } },
 };
 
 /** Aynı terime bağlı birden çok parçayı ayırt etmek için ek (dosyadaki mesh adından). */
@@ -21,11 +43,14 @@ const EKLER: Record<string, string> = {
   'bobrek-sol': ' (sol)',
   'beyin-yarikure-1': ' (yarıküre 1)',
   'beyin-yarikure-2': ' (yarıküre 2)',
+  bobrekler: ' (iki böbrek)',
+  akciger: ' (iki akciğer)',
 };
 /** Terime bağlanmamış, yalnızca görünen parçalar. */
 const ESLESMESIZ: Record<string, string> = {
   damarlar: 'Büyük damarlar (terim eşlemesi yok)',
-  govde: 'Gövde ve destek (saydam)',
+  bagirsaklar: 'Bağırsaklar (ince + kalın, ayrılmamış; terim eşlemesi yok)',
+  govde: 'Gövde (saydam)',
   iskelet: 'İskelet (tek parça)',
 };
 
@@ -73,26 +98,23 @@ window.addEventListener('hashchange', () => {
 });
 
 export function model3d(): HTMLElement {
-  let kip: Kip = 'organ';
+  let tur: Tur = 'fare';
+  let katman: Katman = 'organ';
   let secili: string | null = null;
   let parcalar: string[] = [];
 
   const sahneKabi = h('div', {
     class: 'sahne',
     role: 'img',
-    'aria-label': 'Döndürülebilir 3D sıçan modeli. Parçalar aşağıdaki listeden de seçilebilir.',
+    'aria-label': 'Döndürülebilir 3D model. Parçalar aşağıdaki listeden de seçilebilir.',
   });
   const durum = h('p', { class: 'kaynak', role: 'status' }, 'Model yükleniyor…');
+  const bilgi = h('p', { class: 'bilgi' });
   const kart = h('div', { class: 'secili-parca', 'aria-live': 'polite' }, terimKarti('', null));
   const liste = h('ul', { class: 'parca-listesi' });
-  const govdeKutusu = h('input', {
-    type: 'checkbox',
-    checked: true,
-    onchange: (e: Event) => etkin?.gorunur('govde', (e.target as HTMLInputElement).checked),
-  });
-  const govdeSecimi = h('label', { class: 'secim' }, govdeKutusu, ' Gövdeyi göster');
+  const yardimcilar = h('div', { class: 'dugmeler' });
 
-  const dosya = () => KIPLER[kip].dosya;
+  const dosya = () => modelDosyasi(tur, katman);
 
   function sec(ad: string | null) {
     secili = ad;
@@ -107,7 +129,7 @@ export function model3d(): HTMLElement {
   function listeyiCiz() {
     liste.replaceChildren(
       ...parcalar
-        .filter((p) => p !== 'govde')
+        .filter((p) => !(p in YARDIMCI) || parcalar.length === 1)
         .map((p) =>
           h(
             'li',
@@ -128,12 +150,42 @@ export function model3d(): HTMLElement {
     );
   }
 
+  function yardimcilariKur() {
+    const d = dosya();
+    yardimcilar.replaceChildren(
+      ...Object.entries(YARDIMCI)
+        .filter(([ad]) => parcalar.includes(ad) && parcalar.length > 1)
+        .map(([ad, y]) => {
+          const acik = y.acik[d] ?? true;
+          etkin?.gorunur(ad, acik);
+          return h(
+            'label',
+            { class: 'secim' },
+            h('input', {
+              type: 'checkbox',
+              checked: acik,
+              onchange: (e: Event) => {
+                const deger = (e.target as HTMLInputElement).checked;
+                etkin?.gorunur(ad, deger);
+                if (!deger && secili === ad) sec(null);
+              },
+            }),
+            ' ',
+            y.ad,
+          );
+        }),
+    );
+  }
+
   async function yukle() {
     durum.textContent = 'Model yükleniyor…';
     secili = null;
+    parcalar = [];
+    listeyiCiz();
+    yardimcilar.replaceChildren();
+    katmanSecimi.hidden = tur !== 'sican';
+    bilgi.textContent = BILGI[dosya()] ?? '';
     kart.replaceChildren(terimKarti(dosya(), null));
-    govdeSecimi.hidden = kip !== 'organ';
-    govdeKutusu.checked = true;
     try {
       if (!etkin) {
         const { goruntuleyiciKur } = await import('../uc-boyut/goruntuleyici');
@@ -148,40 +200,56 @@ export function model3d(): HTMLElement {
       // VITE_MODEL_EKI: .glb sunulamayan ortamlar için (".json": base64 GLB taşıyan kopya).
       const ek = (import.meta.env.VITE_MODEL_EKI as string | undefined) ?? '';
       parcalar = await etkin.yukle(`${import.meta.env.BASE_URL}modeller/${dosya()}${ek}`);
+      yardimcilariKur();
+      etkin.sifirla();
       listeyiCiz();
       durum.textContent =
-        kip === 'organ'
+        parcalar.length > 1
           ? 'Döndürmek için sürükleyin, yakınlaştırmak için iki parmakla ya da tekerlekle oynatın. Bir organa dokunarak adını görün.'
-          : 'İskelet tek parçadır: döndürülebilir ama kemikler tek tek seçilemez.';
+          : 'Döndürmek için sürükleyin, yakınlaştırmak için iki parmakla ya da tekerlekle oynatın.';
     } catch (hata) {
       const ayrinti = hata instanceof Error ? hata.message : String(hata);
       durum.textContent = `3D model yüklenemedi (${ayrinti}). Tüm yapılar Terimler sayfasında listelenir.`;
     }
   }
 
-  const kipSecimi = h(
-    'fieldset',
-    {},
-    h('legend', {}, 'Katman'),
-    ...(Object.keys(KIPLER) as Kip[]).map((k) =>
-      h(
-        'label',
-        { class: 'secim' },
-        h('input', {
-          type: 'radio',
-          name: 'kip',
-          value: k,
-          checked: k === kip,
-          onchange: () => {
-            kip = k;
-            void yukle();
-          },
-        }),
-        ' ',
-        KIPLER[k].ad,
+  function radyoGrubu<K extends string>(
+    baslik: string,
+    ad: string,
+    secenekler: Record<K, string>,
+    ilk: K,
+    degisti: (k: K) => void,
+  ) {
+    return h(
+      'fieldset',
+      {},
+      h('legend', {}, baslik),
+      ...(Object.keys(secenekler) as K[]).map((k) =>
+        h(
+          'label',
+          { class: 'secim' },
+          h('input', {
+            type: 'radio',
+            name: ad,
+            value: k,
+            checked: k === ilk,
+            onchange: () => degisti(k),
+          }),
+          ' ',
+          secenekler[k],
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  const turSecimi = radyoGrubu('Tür', 'tur', TURLER, tur, (k) => {
+    tur = k;
+    void yukle();
+  });
+  const katmanSecimi = radyoGrubu('Katman', 'katman', KATMANLAR, katman, (k) => {
+    katman = k;
+    void yukle();
+  });
 
   queueMicrotask(() => void yukle());
 
@@ -189,12 +257,9 @@ export function model3d(): HTMLElement {
     'section',
     { 'aria-labelledby': 'baslik', class: 'uc-boyut' },
     h('h1', { id: 'baslik' }, '3D görüntüleyici'),
-    h(
-      'p',
-      { class: 'bilgi' },
-      'Organ modeli, tıbbi görüntüleme için tasarlanmış basitleştirilmiş bir 3D baskı modelidir; organ biçimleri gerçek anatomiyle birebir değildir. Fare için 3D model yoktur.',
-    ),
-    h('div', { class: 'dugmeler' }, kipSecimi, govdeSecimi),
+    h('div', { class: 'dugmeler' }, turSecimi, katmanSecimi),
+    bilgi,
+    yardimcilar,
     sahneKabi,
     h(
       'div',
@@ -212,7 +277,7 @@ export function model3d(): HTMLElement {
     h(
       'p',
       { class: 'kaynak' },
-      'Modeller: Exner ve ark. (2020), 3DAnatomicalRatModel, Zenodo, CC BY-NC 4.0 (değiştirildi); rednasnai / University of Notre Dame, Rat Skeleton, NIH 3D 3DPX-000361, CC BY 4.0 (sadeleştirildi). Ayrıntılar: ',
+      'Modeller: Rosenhain ve ark. (2018), mikro-BT organ segmentasyon veritabanı, figshare, CC0 (yüzeye dönüştürüldü); Exner ve ark. (2020), 3DAnatomicalRatModel, Zenodo, CC BY-NC 4.0 (değiştirildi); rednasnai / University of Notre Dame, Rat Skeleton, NIH 3D 3DPX-000361, CC BY 4.0 (sadeleştirildi). Ayrıntılar: ',
       h('a', { href: '#kaynaklar' }, 'Kaynaklar ve Atıflar'),
       '. Metin karşılığı: ',
       h('a', { href: '#terimler' }, 'Terimler'),

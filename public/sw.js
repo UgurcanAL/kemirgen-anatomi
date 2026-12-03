@@ -1,6 +1,6 @@
 // Basit çevrimdışı destek. Yalnızca bu sitenin kendi dosyalarını önbelleğe alır.
 // Sürüm değişince eski önbellek silinir.
-const SURUM = 'kemirgen-anatomi-v2';
+const SURUM = 'kemirgen-anatomi-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 

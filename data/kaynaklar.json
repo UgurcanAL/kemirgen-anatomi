@@ -52,5 +52,14 @@
     "lisans": "CC-BY-4.0",
     "erisim": "2026-12-03",
     "not": "Değiştirildi: üçgen sayısı yaklaşık 100 binden 35 bine indirildi. Model tek parçadır; kemikler ayrı ayrı seçilemez."
+  },
+  {
+    "id": "model-rosenhain-fare-organ",
+    "tur": "model",
+    "kunye": "Rosenhain, S., Magnuska, Z. A., Yamoah, G. G., Al Rawashdeh, W., Kiessling, F., Gremse, F. (2018). A preclinical micro-computed tomography database including 3D whole body organ segmentations. Scientific Data 5:180294. doi:10.1038/sdata.2018.294. Veri: \"Native CTscans with manual organ segmentation\", figshare, doi:10.6084/m9.figshare.7058615.v1.",
+    "url": "https://doi.org/10.6084/m9.figshare.7058615.v1",
+    "lisans": "CC0-1.0",
+    "erisim": "2026-12-03",
+    "not": "Değiştirildi: M01 (0.25h) taramasının organ etiketlerinden (Organ2) ve gövde maskesinden (Bed, etiket 1) yüzey çıkarıldı, yumuşatıldı, sadeleştirildi ve GLB'ye çevrildi. Taramada kafa ve kuyruk yoktur; bağırsaklar tek etikettir."
   }
 ]

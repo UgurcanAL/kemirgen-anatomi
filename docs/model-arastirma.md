@@ -35,3 +35,16 @@ Kullanıcı **ikisini birden** seçti: organlar (1 numara) ve iskelet (2 numara)
   - Damarlarda aorta ile vena cava birbirinden ayrılamadı, bu yüzden bir terime bağlanmadı.
   - 2b dosyası vücut dışındaki dolum hortumlarıydı ve atıldı.
 - **NIH lisansı:** Lisans sürümü NIH 3D veri kaydındaki lisans bağlantısından doğrulandı: https://creativecommons.org/licenses/by/4.0/
+
+## Yenileme (2026-12-03, ikinci tur)
+
+Kullanıcı 3D görüntüyü "yamuk ve eksik" buldu ve hazır model aramasının yinelenmesini, sıçan ile farenin ayrı ayrı gösterilmesini istedi.
+
+- **Yamuk görüntünün nedeni:** Kamera çapraz açıdan bakıyordu ve sıçan organ modeli kendi baskı koordinatlarındaydı. Tüm modeller ortak yönelime döndürüldü (+X kafa, +Y sırt); varsayılan görünüm karın tarafından, kafa yukarıda.
+- **Fare (yeni):** Rosenhain ve ark. (2018) mikro-BT veritabanı, figshare, **CC0** (figshare API kaydından doğrulandı). 225 tarama; kemik, akciğer, soluk borusu, kalp, karaciğer, mide, dalak, böbrekler, bağırsak, idrar kesesi elle/yarı otomatik işaretlenmiş. M01 (0.25h) taraması kullanıldı.
+- **Sıçan için yeni kaynak bulunamadı:**
+  - Sketchfab "Mouse (C57BL/6)" (mattgaidica): Sketchfab'da CC BY yazıyor ama açıklamada CC BY-NC-SA 4.0 deniyor; lisans çelişkili ve yalnızca dış yüzey taraması → kullanılmadı.
+  - Neurofauna Rat (Pennsieve, doi:10.26275/kw6v-vftb): kayıtta model dosyası yok (yalnızca 39 KB üst veri) → kullanılamadı.
+  - MorphoSource sıçan taramaları: yalnızca kafatası/kemik; ticari olmayan kullanım + hesap sözleşmesi → elendi.
+  - NIH 3D'de tek organ modelleri (Rat Heart, Rat Lung, Left Liver Lobe) CC BY-SA → izin verilen lisanslar dışında.
+- Sıçanda mide ve bağırsaklar hâlâ yok; bu, sayfada açıkça yazıyor.

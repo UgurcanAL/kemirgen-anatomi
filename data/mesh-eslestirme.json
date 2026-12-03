@@ -18,6 +18,19 @@
     {
       "dosya": "sican-iskelet.glb",
       "eslesmeler": {}
+    },
+    {
+      "dosya": "fare-organlar.glb",
+      "eslesmeler": {
+        "kalp": "org-cor",
+        "akciger": "org-pulmo",
+        "soluk-borusu": "org-trachea",
+        "karaciger": "org-hepar",
+        "mide": "org-ventriculus",
+        "dalak": "org-lien",
+        "bobrekler": "org-ren",
+        "idrar-kesesi": "org-vesica-urinaria"
+      }
     }
   ]
 }

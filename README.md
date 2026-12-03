@@ -97,6 +97,31 @@ Ham dosyalar depoya konmaz (`modeller-ham/` klasörü `.gitignore` içinde).
 
 3. GLB dosyalarını üretin: `node araclar/model-hazirla.mjs`. Sonucu kontrol etmek için: `node araclar/glb-ciz.mjs public/modeller/sican-organlar.glb modeller-ham/ara/son`.
 
+4. Fare modeli (Rosenhain ve ark. 2018, CC0, figshare): 4,5 GB'lık zip'in tamamı indirilmez; yalnızca bir taramanın dosyaları parça parça (HTTP Range) alınır:
+
+   ```sh
+   U=https://ndownloader.figshare.com/files/12981293
+   node araclar/zip-uzak.mjs al "$U" 'M01_0.25h/(Organ2|Bed).(cls|hdr|img) Gövde modelinin kafasındaki çanağa yerleştirildi: konum, deri modelinin yükseklik haritasından ölçüldü. Beyincik kaudale bakacak şekilde döndürüldü; bu yön ve parça adları uzman doğrulaması bekliyor.
+   ```
+
+## Katkı
+
+- Küçük ve anlamlı commit'ler atın (ör. `veri: iskelet terimleri eklendi`).
+- Commit öncesi `npm run kontrol` çalıştırın.
+- Canlı hayvan fotoğrafı veya videosu, rahatsız edici görsel, reklam ve üçüncü taraf betik eklemeyin.
+
+## Lisans
+
+- Kod: MIT (`LICENSE`).
+- İçerik ve modeller: `ICERIK-LISANSI.md`.
+  modeller-ham/rosenhain/M01
+  node araclar/fare-hazirla.mjs # isteğe bağlı önizleme: node araclar/fare-hazirla.mjs <önek>
+  ```
+
+  ```
+
+Tüm modeller ortak yönelimdedir: +X kafa, +Y sırt. Görüntüleyici karın tarafından, kafa yukarıda bakar (diseksiyondaki gibi).
+
 Beyin dosyası kendi koordinatlarında gelir. Gövde modelinin kafasındaki çanağa yerleştirildi: konum, deri modelinin yükseklik haritasından ölçüldü. Beyincik kaudale bakacak şekilde döndürüldü; bu yön ve parça adları uzman doğrulaması bekliyor.
 
 ## Katkı

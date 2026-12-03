@@ -14,7 +14,6 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
-  type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -24,6 +23,7 @@ export interface Goruntuleyici {
   yukle(url: string): Promise<string[]>;
   vurgula(ad: string | null): void;
   gorunur(ad: string, acik: boolean): void;
+  /** Kamerayı görünen parçalara göre başlangıç görünümüne getirir. */
   sifirla(): void;
   yokEt(): void;
 }
@@ -40,6 +40,9 @@ export function goruntuleyiciKur(
 
   const sahne = new Scene();
   const kamera = new PerspectiveCamera(40, 1, 0.1, 5000);
+  // Modeller ortak düzende: +X kafa, +Y sırt. Ekranda kafa yukarıda olsun; döndürme hayvanın
+  // uzun ekseni çevresinde yapılır (OrbitControls "yukarı" yönünü kurulurken okur).
+  kamera.up.set(1, 0, 0);
   kamera.add(new DirectionalLight(0xffffff, 1.6));
   sahne.add(kamera);
   sahne.add(new HemisphereLight(0xffffff, 0x8899aa, 1.2));
@@ -51,7 +54,6 @@ export function goruntuleyiciKur(
   const kok = new Group();
   sahne.add(kok);
   const meshler = new Map<string, Mesh>();
-  let ilkKamera: { konum: Vector3; hedef: Vector3 } | null = null;
   let secili: string | null = null;
 
   const ciz = () => renderer.render(sahne, kamera);
@@ -87,19 +89,26 @@ export function goruntuleyiciKur(
   renderer.domElement.addEventListener('pointerdown', bas);
   renderer.domElement.addEventListener('pointerup', birak);
 
-  function kameraYerlestir(nesne: Object3D) {
-    const kutu = new Box3().setFromObject(nesne);
+  /** Diseksiyondaki gibi karın tarafından (-Y), hafif yandan bakış; model alana sığdırılır. */
+  function kameraYerlestir() {
+    // Yalnızca görünen parçalar sığdırılır (gizli gövde/destek kamerayı uzaklaştırmasın).
+    const kutu = new Box3();
+    for (const m of meshler.values()) if (m.visible) kutu.expandByObject(m);
+    if (kutu.isEmpty()) return;
     const merkez = kutu.getCenter(new Vector3());
-    const boy = kutu.getSize(new Vector3()).length();
+    const olcu = kutu.getSize(new Vector3());
+    const boy = olcu.length();
+    const egim = Math.tan((kamera.fov * Math.PI) / 360);
+    const oran = (kap.clientWidth || 300) / (kap.clientHeight || 300);
+    // Dikeyde uzun eksen (X), yatayda genişlik (Z) sığmalı.
+    const uzaklik = Math.max(olcu.x / 2 / egim, olcu.z / 2 / (egim * oran)) * 1.12 + olcu.y / 2;
     kamera.near = boy / 100;
     kamera.far = boy * 10;
-    kamera.position
-      .copy(merkez)
-      .add(new Vector3(0.6, 0.8, 0.6).normalize().multiplyScalar(boy * 1.45));
+    kamera.position.copy(merkez).add(new Vector3(0, -1, 0.3).normalize().multiplyScalar(uzaklik));
+    kamera.aspect = oran;
     kamera.updateProjectionMatrix();
     kontrol.target.copy(merkez);
     kontrol.update();
-    ilkKamera = { konum: kamera.position.clone(), hedef: merkez.clone() };
   }
 
   return {
@@ -134,7 +143,7 @@ export function goruntuleyiciKur(
         meshler.set(o.name, o);
       });
       kok.add(gltf.scene);
-      kameraYerlestir(gltf.scene);
+      kameraYerlestir();
       boyutla();
       return [...meshler.keys()];
     },
@@ -153,10 +162,7 @@ export function goruntuleyiciKur(
       ciz();
     },
     sifirla() {
-      if (!ilkKamera) return;
-      kamera.position.copy(ilkKamera.konum);
-      kontrol.target.copy(ilkKamera.hedef);
-      kontrol.update();
+      kameraYerlestir();
       ciz();
     },
     yokEt() {

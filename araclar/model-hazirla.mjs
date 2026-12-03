@@ -3,18 +3,12 @@
 // (komutlar README'deki "3D modelleri yeniden üretme" bölümünde).
 // Kullanım: node araclar/model-hazirla.mjs
 import { readFileSync, mkdirSync, statSync } from 'node:fs';
-import { Document, NodeIO } from '@gltf-transform/core';
-import {
-  weld,
-  simplify,
-  simplifyPrimitive,
-  quantize,
-  dedup,
-  prune,
-} from '@gltf-transform/functions';
+import { NodeIO } from '@gltf-transform/core';
+import { weld, simplify, quantize, dedup, prune } from '@gltf-transform/functions';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { stlOku } from './stl.mjs';
+import { glbYaz, ucgenSay } from './glb-yaz.mjs';
 
 const HAM = 'modeller-ham';
 const ARA = `${HAM}/ara`;
@@ -98,59 +92,24 @@ const ORGANLAR = [
   },
 ];
 
-const ucgenSay = (m) => {
-  const p = m.listPrimitives()[0];
-  return (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3;
-};
-
-async function glbYaz(dosya, parcalar) {
-  const doc = new Document();
-  doc.createBuffer();
-  const sahne = doc.createScene('sahne');
-  for (const p of parcalar) {
-    const konum = doc.createAccessor().setType('VEC3').setArray(p.ucgen);
-    const indis = doc
-      .createAccessor()
-      .setType('SCALAR')
-      .setArray(Uint32Array.from({ length: p.ucgen.length / 3 }, (_, i) => i));
-    const mat = doc
-      .createMaterial(p.ad)
-      .setBaseColorFactor([...p.renk, p.saydam ? 0.25 : 1])
-      .setRoughnessFactor(0.7)
-      .setMetallicFactor(0)
-      .setAlphaMode(p.saydam ? 'BLEND' : 'OPAQUE')
-      .setDoubleSided(!!p.saydam);
-    const prim = doc
-      .createPrimitive()
-      .setAttribute('POSITION', konum)
-      .setIndices(indis)
-      .setMaterial(mat);
-    const mesh = doc.createMesh(p.ad).addPrimitive(prim).setExtras({ oran: p.oran });
-    sahne.addChild(doc.createNode(p.ad).setMesh(mesh));
+// Ortak yönelim (tüm modellerde): +X kafa (kraniyal), +Y sırt (dorsal), +Z = X × Y.
+// Zenodo modelinde kafa -z, sırt +y yönündedir (beyin en küçük z'de ve üstte; kalp akciğerlerin
+// altında): (x, y, z) → (-z, y, x). Bu bir dönmedir (ayna değil), sağ/sol korunur.
+function yonelt(f) {
+  const o = new Float32Array(f.length);
+  for (let i = 0; i < f.length; i += 3) {
+    o[i] = -f[i + 2];
+    o[i + 1] = f[i + 1];
+    o[i + 2] = f[i];
   }
-  await MeshoptSimplifier.ready;
-  await doc.transform(weld());
-  // Her mesh kendi oranıyla sadeleştirilir.
-  for (const mesh of doc.getRoot().listMeshes()) {
-    const oran = mesh.getExtras().oran;
-    for (const prim of mesh.listPrimitives()) {
-      simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio: oran, error: 0.002 });
-    }
-    mesh.setExtras({});
-  }
-  // Normaller dosyaya yazılmaz (köşeleri ayırır, boyutu büyütür); görüntüleyici kendisi hesaplar.
-  await doc.transform(dedup(), prune(), quantize());
-  await new NodeIO().registerExtensions(ALL_EXTENSIONS).write(dosya, doc);
-  const ucgen = doc
-    .getRoot()
-    .listMeshes()
-    .map((m) => `${m.getName()}=${ucgenSay(m)}`);
-  console.log(dosya, (statSync(dosya).size / 1024).toFixed(0), 'KB', ucgen.join(' '));
+  return o;
 }
+for (const o of ORGANLAR) o.ucgen = yonelt(o.ucgen);
 
 await glbYaz(`${CIKTI}/sican-organlar.glb`, ORGANLAR);
 
-// İskelet: NIH modeli tek parça; yalnızca sadeleştirilir.
+// İskelet: NIH modeli tek parça; yalnızca sadeleştirilir. Yönelimi zaten ortak düzende
+// (+X kafa: göğüs kafesi bu uçta; +Y sırt: bel bölgesinde yalnız omurga, en üstte).
 {
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
   const doc = await io.read(`${HAM}/nih/rat_skeleton.glb`);
